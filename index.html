@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraTranslate - AI-Powered Language Translator</title>
+  <meta name="description" content="Translate text between 50+ languages instantly with voice recognition, text-to-speech, translation history, and dark mode support using state-of-the-art AI translation engines.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  
+  <!-- App Container -->
+  <div class="app-layout">
+    
+    <!-- Header / Navbar -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="logo-icon-wrapper">
+          <i class="fa-solid fa-wand-magic-sparkles logo-icon"></i>
+        </div>
+        <div class="logo-text">
+          <h1>AuraTranslate</h1>
+          <span class="logo-subtitle">AI Translation Engine</span>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <!-- History Toggle Button -->
+        <button id="historyBtn" class="header-btn" title="Translation History" aria-label="Open Translation History">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span class="btn-label">History</span>
+        </button>
+        
+        <!-- Settings Toggle Button -->
+        <button id="settingsBtn" class="header-btn" title="Translation Settings" aria-label="Open Translation Settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span class="btn-label">Settings</span>
+        </button>
+        
+        <!-- Dark/Light Theme Toggle -->
+        <button id="themeToggleBtn" class="header-btn theme-toggle" title="Toggle Theme" aria-label="Toggle Light/Dark Theme">
+          <i class="fa-solid fa-moon theme-icon-dark"></i>
+          <i class="fa-solid fa-sun theme-icon-light"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="translation-workspace">
+      <div class="workspace-container">
+        
+        <!-- Translation Card -->
+        <div class="translation-card">
+          
+          <!-- Source Section -->
+          <div class="card-side source-side">
+            <div class="side-header">
+              <div class="select-wrapper">
+                <select id="sourceLang" class="lang-select" aria-label="Source Language">
+                  <!-- Will be populated by JS -->
+                </select>
+                <i class="fa-solid fa-chevron-down select-arrow"></i>
+              </div>
+              <div class="detected-badge" id="detectedBadge" style="display: none;">
+                <span class="badge-dot"></span>
+                <span class="badge-text">Detected: English</span>
+              </div>
+            </div>
+            
+            <div class="text-area-container">
+              <textarea id="sourceText" placeholder="Type or paste text here..." aria-label="Source text to translate" maxlength="5000"></textarea>
+              <div class="char-counter"><span id="charCount">0</span> / 5000</div>
+            </div>
+            
+            <div class="action-bar">
+              <div class="action-group">
+                <!-- Voice Input (Speech Recognition) -->
+                <button id="speechInputBtn" class="action-btn" title="Voice Input (Speech-to-Text)" aria-label="Start Voice Input">
+                  <i class="fa-solid fa-microphone"></i>
+                </button>
+                
+                <!-- Text-to-Speech Source -->
+                <button id="speakSourceBtn" class="action-btn" title="Listen to Source Text" aria-label="Listen to Source Text">
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+                
+                <!-- Copy Source -->
+                <button id="copySourceBtn" class="action-btn" title="Copy Input Text" aria-label="Copy Input Text">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+              </div>
+              
+              <!-- Clear Input -->
+              <button id="clearInputBtn" class="action-btn clear-btn" title="Clear Text" aria-label="Clear Text">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Swap Button Divider -->
+          <div class="swap-divider">
+            <button id="swapLanguagesBtn" class="swap-btn" title="Swap Languages" aria-label="Swap source and target languages">
+              <i class="fa-solid fa-right-left desktop-swap-icon"></i>
+              <i class="fa-solid fa-up-down mobile-swap-icon"></i>
+            </button>
+          </div>
+
+          <!-- Target Section -->
+          <div class="card-side target-side">
+            <div class="side-header">
+              <div class="select-wrapper">
+                <select id="targetLang" class="lang-select" aria-label="Target Language">
+                  <!-- Will be populated by JS -->
+                </select>
+                <i class="fa-solid fa-chevron-down select-arrow"></i>
+              </div>
+            </div>
+            
+            <div class="text-area-container">
+              <div class="output-placeholder-wrapper" id="outputPlaceholderWrapper">
+                <div class="placeholder-animation">
+                  <i class="fa-solid fa-language"></i>
+                </div>
+                <p>Choose target language and translate</p>
+              </div>
+              <textarea id="targetText" readonly placeholder="" aria-label="Translated output text" style="display: none;"></textarea>
+              
+              <!-- Loader overlay -->
+              <div class="loader-overlay" id="loaderOverlay">
+                <div class="spinner-container">
+                  <div class="double-bounce1"></div>
+                  <div class="double-bounce2"></div>
+                </div>
+                <p>Translating text...</p>
+              </div>
+            </div>
+            
+            <div class="action-bar">
+              <div class="action-group">
+                <!-- Text-to-Speech Target -->
+                <button id="speakTargetBtn" class="action-btn" title="Listen to Translation" aria-label="Listen to Translation" disabled>
+                  <i class="fa-solid fa-volume-high"></i>
+                </button>
+                
+                <!-- Copy Target -->
+                <button id="copyTargetBtn" class="action-btn" title="Copy Translation" aria-label="Copy Translation" disabled>
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+                
+                <!-- Download Translation -->
+                <button id="downloadTargetBtn" class="action-btn" title="Download Translation as .txt" aria-label="Download Translation as text file" disabled>
+                  <i class="fa-solid fa-download"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Translate Action Button -->
+        <div class="translate-trigger-container">
+          <button id="translateBtn" class="translate-btn">
+            <span>Translate Now</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Settings Sidebar Panel -->
+    <aside class="sidebar-panel" id="settingsSidebar">
+      <div class="sidebar-backdrop" id="settingsBackdrop"></div>
+      <div class="sidebar-content">
+        <div class="sidebar-header">
+          <h2><i class="fa-solid fa-sliders"></i> Translation Settings</h2>
+          <button id="closeSettingsBtn" class="sidebar-close-btn" aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="sidebar-body">
+          <!-- Engine Selection -->
+          <div class="setting-group">
+            <label for="engineSelect" class="setting-label">API Translation Engine</label>
+            <div class="select-wrapper">
+              <select id="engineSelect" class="settings-select">
+                <option value="google">Google Translate (Highly Recommended)</option>
+                <option value="mymemory">MyMemory Translation API</option>
+                <option value="libre">LibreTranslate API</option>
+              </select>
+              <i class="fa-solid fa-chevron-down select-arrow"></i>
+            </div>
+            <p class="setting-desc">Google Translate provides fast, high-quality, and unlimited translation with automatic language detection. MyMemory is a keyless standard alternative. LibreTranslate offers open-source self-hosting configurations.</p>
+          </div>
+          
+          <!-- Custom LibreTranslate API Details (only active when libre is chosen) -->
+          <div id="libreConfigGroup" class="setting-group nested-group" style="display: none;">
+            <div class="input-field-group">
+              <label for="libreUrl" class="setting-label">LibreTranslate API URL</label>
+              <input type="url" id="libreUrl" class="settings-input" value="https://translate.argosopentech.com" placeholder="https://translate.argosopentech.com">
+            </div>
+            <div class="input-field-group">
+              <label for="libreKey" class="setting-label">API Key (Optional)</label>
+              <input type="password" id="libreKey" class="settings-input" placeholder="Enter API Key if required">
+            </div>
+          </div>
+
+          <!-- Extra Settings -->
+          <div class="setting-group">
+            <span class="setting-label">Preferences</span>
+            <div class="toggle-setting">
+              <div class="toggle-desc">
+                <span class="toggle-title">Auto-Translate on Input</span>
+                <span class="setting-desc">Automatically translate while typing (deactivates Translate button).</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="autoTranslateToggle">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            
+            <div class="toggle-setting">
+              <div class="toggle-desc">
+                <span class="toggle-title">Preserve History</span>
+                <span class="setting-desc">Save translations to Local Storage.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="saveHistoryToggle" checked>
+                <span class="slider round"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sidebar-footer">
+          <button id="saveSettingsBtn" class="save-settings-btn">Apply Settings</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- History Sidebar Panel -->
+    <aside class="sidebar-panel" id="historySidebar">
+      <div class="sidebar-backdrop" id="historyBackdrop"></div>
+      <div class="sidebar-content">
+        <div class="sidebar-header">
+          <h2><i class="fa-solid fa-clock-rotate-left"></i> Translation History</h2>
+          <button id="closeHistoryBtn" class="sidebar-close-btn" aria-label="Close history"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="sidebar-body">
+          <div id="historyListContainer" class="history-list-container">
+            <!-- Dynamic History List -->
+          </div>
+        </div>
+        
+        <div class="sidebar-footer">
+          <button id="clearHistoryBtn" class="clear-history-btn">
+            <i class="fa-solid fa-trash-can"></i> Clear All History
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Audio speaking / Listening indicator (toast-like) -->
+    <div class="audio-feedback-panel" id="audioFeedback" style="display: none;">
+      <div class="audio-waves">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <span class="audio-feedback-text" id="audioFeedbackText">Speaking...</span>
+      <button id="stopAudioFeedbackBtn" class="stop-audio-btn" title="Stop"><i class="fa-solid fa-circle-stop"></i></button>
+    </div>
+
+    <!-- Custom Toasts container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p> </p>
+    </footer>
+
+  </div>
+
+  <!-- Core Javascript -->
+  <script src="script.js"></script>
+</body>
+</html>
